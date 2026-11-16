@@ -1,5 +1,6 @@
 "use client";
 
+import type { StatsRange } from "./admin-overview";
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink, Monitor, Search, Smartphone, Tablet, X } from "lucide-react";
@@ -59,7 +60,7 @@ const selectClass =
  * when, which page, where the visitor came from, device, country, IP and the
  * visitor (click to see their whole journey). Filters and paging run on the API.
  */
-export function VisitsTable({ period, span }: { period: string; span: string }) {
+export function VisitsTable({ range, span }: { range: StatsRange; span: string }) {
   const [source, setSource] = useState("");
   const [device, setDevice] = useState("");
   const [country, setCountry] = useState("");
@@ -74,6 +75,7 @@ export function VisitsTable({ period, span }: { period: string; span: string }) 
     return () => clearTimeout(timer);
   }, [search]);
 
+  const period = [range.period, range.from, range.to].join(":");
   const filtersKey = [period, source, device, country, visitor, q].join("|");
   const [prevKey, setPrevKey] = useState(filtersKey);
   if (prevKey !== filtersKey) {
@@ -87,7 +89,7 @@ export function VisitsTable({ period, span }: { period: string; span: string }) 
     queryFn: async () =>
       (
         await api.get<VisitsResponse>("/stats/visits/", {
-          params: { period, source: source || undefined, device: device || undefined, country: country || undefined, visitor: visitor || undefined, q: q || undefined, page, page_size: 25 },
+          params: { ...range, source: source || undefined, device: device || undefined, country: country || undefined, visitor: visitor || undefined, q: q || undefined, page, page_size: 25 },
         })
       ).data,
     placeholderData: keepPreviousData,

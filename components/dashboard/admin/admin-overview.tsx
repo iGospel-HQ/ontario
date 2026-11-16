@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import {
+  CalendarRange,
   ArrowDownRight,
   ChartColumn,
   ChartLine,
@@ -31,7 +32,13 @@ const RANGES = [
   { key: "30", label: "Last 30 days" },
   { key: "90", label: "Last 90 days" },
 ] as const;
-type RangeKey = (typeof RANGES)[number]["key"];
+type RangeKey = (typeof RANGES)[number]["key"] | "custom";
+/** Query params for the stats API: a preset period, or a custom from/to range (YYYY-MM-DD, both days included). */
+export type StatsRange = { period: string; from?: string; to?: string };
+
+/** YYYY-MM-DD for a date in the browser's time zone. */
+const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const DJANGO_ADMIN = `${new URL(siteConfig.apiUrl).origin}/admin/`;
 
 const naira = (n: number) =>
@@ -143,9 +150,17 @@ function Stat({ label, value, hint, href }: { label: string; value: string | num
 /** Site-wide statistics for staff accounts (API: /stats/overview/, staff only). */
 export function AdminOverviewDashboard() {
   const [period, setPeriod] = useState<RangeKey>("30");
+  // The custom range being typed, and the one applied (only Apply fetches).
+  const today = isoDay(new Date());
+  const [draft, setDraft] = useState(() => ({ from: isoDay(new Date(Date.now() - 6 * 86_400_000)), to: today }));
+  const [custom, setCustom] = useState<{ from: string; to: string } | null>(null);
+  const range: StatsRange = period === "custom" && custom ? { period: "custom", ...custom } : { period: period === "custom" ? "30" : period };
+  const draftValid = Boolean(draft.from && draft.to && draft.from <= draft.to);
+  const draftApplied = custom?.from === draft.from && custom?.to === draft.to;
+
   const { data, error, isFetching, isPending, refetch, dataUpdatedAt } = useQuery({
-    queryKey: ["admin-overview", period],
-    queryFn: async () => (await api.get<AdminOverview>("/stats/overview/", { params: { period } })).data,
+    queryKey: ["admin-overview", range.period, range.from, range.to],
+    queryFn: async () => (await api.get<AdminOverview>("/stats/overview/", { params: range })).data,
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
@@ -179,7 +194,59 @@ export function AdminOverviewDashboard() {
               {r.label}
             </button>
           ))}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={period === "custom"}
+            onClick={() => setPeriod("custom")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors",
+              period === "custom" ? "bg-[var(--viz-ink)] text-white" : "text-[var(--viz-ink-2)] hover:bg-black/[0.04]",
+            )}
+          >
+            <CalendarRange className="size-3.5" aria-hidden="true" />
+            Custom
+          </button>
         </div>
+        {period === "custom" && (
+          <form
+            className="flex flex-wrap items-center gap-2 text-sm"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (draftValid) setCustom({ ...draft });
+            }}
+          >
+            <label className="inline-flex items-center gap-1.5">
+              <span className="text-[var(--viz-ink-2)]">From</span>
+              <input
+                type="date"
+                value={draft.from}
+                max={draft.to || today}
+                onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))}
+                className="rounded-md border border-[var(--viz-border)] px-2 py-1.5 tabular-nums"
+              />
+            </label>
+            <label className="inline-flex items-center gap-1.5">
+              <span className="text-[var(--viz-ink-2)]">To</span>
+              <input
+                type="date"
+                value={draft.to}
+                min={draft.from}
+                max={today}
+                onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))}
+                className="rounded-md border border-[var(--viz-border)] px-2 py-1.5 tabular-nums"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={!draftValid || draftApplied}
+              className="rounded-md bg-[var(--viz-series-1)] px-3 py-1.5 font-medium text-white disabled:opacity-40"
+            >
+              Apply
+            </button>
+            {!custom && <span className="text-xs text-[var(--viz-muted)]">Pick the dates, then Apply.</span>}
+          </form>
+        )}
         <button
           type="button"
           onClick={() => refetch()}
@@ -209,7 +276,7 @@ export function AdminOverviewDashboard() {
       ) : (
         // Refetch keeps the frame: previous numbers dim while the new range loads.
         <div className={cn("space-y-6 transition-opacity", isFetching && "opacity-60")}>
-          <Overview data={data} />
+          <Overview data={data} range={range} />
         </div>
       )}
     </div>
@@ -263,7 +330,7 @@ function useChartView(key: string): ["line" | "bar", (v: "line" | "bar") => void
   return [view, change];
 }
 
-function Overview({ data }: { data: AdminOverview }) {
+function Overview({ data, range }: { data: AdminOverview; range: StatsRange }) {
   const { days, traffic, plays, downloads, shares, users, artists, music, content, money } = data;
   const [trafficView, setTrafficView] = useChartView("igospel-traffic-chart");
   // "today" / "yesterday" / "last 7 days" (older APIs only send days).
@@ -361,7 +428,7 @@ function Overview({ data }: { data: AdminOverview }) {
       )}
 
       {/* Every visit, with filters */}
-      <VisitsTable period={data.period ?? String(days)} span={span} />
+      <VisitsTable range={range} span={span} />
 
       {/* Plays */}
       <div className="grid gap-4 xl:grid-cols-3">
