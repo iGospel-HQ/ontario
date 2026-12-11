@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import {
   CalendarRange,
+  TrendingUp,
   ArrowDownRight,
   ChartColumn,
   ChartLine,
@@ -21,8 +22,9 @@ import {
 import api from "@/lib/api-client";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import type { AdminOverview, Windowed } from "@/types/api";
+import type { AdminOverview, MonthFigure, Windowed } from "@/types/api";
 import { BarList, ColumnChart, LineChart, Sparkline, SplitBar, compact, full } from "./charts";
+import { CollapseAllButton, CollapseProvider, FoldTitle, useCollapsible } from "./collapsible";
 import { VisitsTable } from "./visits-table";
 
 const RANGES = [
@@ -49,17 +51,87 @@ const nairaCompact = (n: number) =>
     : naira(n);
 
 function Card({ title, subtitle, action, children, className }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  const { open, toggle } = useCollapsible(title);
+  const panelId = useId();
   return (
-    <section className={cn("min-w-0 rounded-xl border border-[var(--viz-border)] bg-[var(--viz-surface)] p-5", className)}>
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="font-sans text-sm font-semibold text-[var(--viz-ink)]">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-[var(--viz-muted)]">{subtitle}</p>}
-        </div>
-        {action}
+    <section className={cn("min-w-0 rounded-xl border border-[var(--viz-border)] bg-[var(--viz-surface)] p-5", !open && "self-start", className)}>
+      <header className={cn("flex items-start justify-between gap-3", open && "mb-4")}>
+        <FoldTitle title={title} subtitle={subtitle} open={open} toggle={toggle} panelId={panelId} />
+        {open && action}
       </header>
-      {children}
+      <div id={panelId} hidden={!open}>
+        {children}
+      </div>
     </section>
+  );
+}
+
+/** A collapsible group without a card around it (the headline numbers). */
+function Group({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  const { open, toggle } = useCollapsible(title);
+  const panelId = useId();
+  return (
+    <div className="space-y-3">
+      <div className="flex">
+        <FoldTitle title={title} subtitle={subtitle} open={open} toggle={toggle} panelId={panelId} />
+      </div>
+      <div id={panelId} hidden={!open}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** One month-end forecast: the expected total, progress so far, and last month for comparison. */
+function ForecastFigure({ label, figure, lastMonth, icon: Icon }: { label: string; figure: MonthFigure; lastMonth: string; icon: typeof Eye }) {
+  const target = figure.forecast ?? figure.so_far;
+  const progress = target > 0 ? Math.min(100, (figure.so_far / target) * 100) : 0;
+  return (
+    <div className="min-w-0">
+      <div className="flex items-center gap-1.5 text-sm text-[var(--viz-ink-2)]">
+        <Icon className="size-4 text-[var(--viz-muted)]" aria-hidden="true" />
+        {label}
+      </div>
+      {figure.forecast === null ? (
+        <p className="mt-2 text-sm text-[var(--viz-muted)]">The forecast starts tomorrow, after the first full day of the month.</p>
+      ) : (
+        <>
+          <p className="mt-2 text-2xl font-semibold text-[var(--viz-ink)]">
+            ~{compact(figure.forecast)} <span className="text-sm font-normal text-[var(--viz-muted)]">expected</span>
+          </p>
+          <div className="mt-1.5">
+            <Delta current={figure.forecast} previous={figure.last_month} versus={`${lastMonth} (${compact(figure.last_month)})`} />
+          </div>
+        </>
+      )}
+      <div
+        className="mt-3 h-2 overflow-hidden rounded-full bg-black/[0.06]"
+        role="img"
+        aria-label={`${full(figure.so_far)} so far${figure.forecast !== null ? ` of about ${full(figure.forecast)}` : ""}`}
+      >
+        <div className="h-full rounded-full bg-[var(--viz-series-1)]" style={{ width: `${progress}%` }} />
+      </div>
+      <p className="mt-1.5 text-xs text-[var(--viz-muted)]">
+        {full(figure.so_far)} so far{figure.forecast !== null && ` · ${Math.round(progress)}% of the forecast`}
+      </p>
+    </div>
+  );
+}
+
+function ForecastCard({ forecast }: { forecast: NonNullable<AdminOverview["forecast"]> }) {
+  const basis = forecast.basis_days
+    ? `based on the pace of the last ${forecast.basis_days} ${forecast.basis_days === 1 ? "day" : "days"}`
+    : "no full day yet";
+  return (
+    <Card
+      title={`${forecast.month} forecast`}
+      subtitle={`Expected month-end totals · day ${forecast.day} of ${forecast.days_in_month} · ${basis}. Always this month, whatever range is selected.`}
+    >
+      <div className="grid gap-6 sm:grid-cols-2">
+        <ForecastFigure label="Page views" figure={forecast.views} lastMonth={forecast.last_month} icon={Eye} />
+        <ForecastFigure label="Unique visitors" figure={forecast.visitors} lastMonth={forecast.last_month} icon={TrendingUp} />
+      </div>
+    </Card>
   );
 }
 
@@ -175,6 +247,7 @@ export function AdminOverviewDashboard() {
   }
 
   return (
+    <CollapseProvider>
     <div className="viz-root space-y-6">
       {/* One filter row: scopes every number below it. */}
       <div className="flex flex-wrap items-center gap-3">
@@ -255,6 +328,7 @@ export function AdminOverviewDashboard() {
           <RefreshCw className={cn("size-3.5", isFetching && "animate-spin")} aria-hidden="true" />
           {dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString("en", { hour: "2-digit", minute: "2-digit" })}` : "Refresh"}
         </button>
+        <CollapseAllButton />
         <a href={DJANGO_ADMIN} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-xs text-[var(--viz-series-1)] hover:underline">
           Django admin <ExternalLink className="size-3" aria-hidden="true" />
         </a>
@@ -280,6 +354,7 @@ export function AdminOverviewDashboard() {
         </div>
       )}
     </div>
+    </CollapseProvider>
   );
 }
 
@@ -348,6 +423,7 @@ function Overview({ data, range }: { data: AdminOverview; range: StatsRange }) {
   return (
     <>
       {/* Headline numbers for the selected period */}
+      <Group title="Headline numbers" subtitle={`The main figures, ${span}`}>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <KpiTile label="Page views" value={compact(traffic.views.period)} windowed={traffic.views} versus={versus} icon={Eye} trend={traffic.series.map((d) => d.views)} />
         <KpiTile label="Unique visitors" value={compact(traffic.visitors.period)} windowed={traffic.visitors} versus={versus} icon={Users} trend={traffic.series.map((d) => d.visitors)} />
@@ -364,6 +440,9 @@ function Overview({ data, range }: { data: AdminOverview; range: StatsRange }) {
           trend={money.series.map((d) => d.donations)}
         />
       </div>
+      </Group>
+
+      {data.forecast && <ForecastCard forecast={data.forecast} />}
 
       {/* Traffic */}
       <div className="grid gap-4 xl:grid-cols-3">

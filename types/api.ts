@@ -181,8 +181,26 @@ export interface Windowed {
 }
 
 /** `/stats/overview/?period=today|yesterday|7|30|90` (staff only). */
+/** A month-end figure: so far this month, the forecast (null on the 1st) and last month's total. */
+export interface MonthFigure {
+  so_far: number;
+  forecast: number | null;
+  last_month: number;
+}
+
 export interface AdminOverview {
   generated_at: string;
+  /** This calendar month, whatever period is selected. Missing from older APIs. */
+  forecast?: {
+    month: string;
+    last_month: string;
+    day: number;
+    days_in_month: number;
+    /** Full days the pace is based on (up to 7). */
+    basis_days: number;
+    views: MonthFigure;
+    visitors: MonthFigure;
+  };
   days: number;
   period?: string;
   /** "today", "yesterday", "last 7 days" */

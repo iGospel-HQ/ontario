@@ -1,7 +1,8 @@
 "use client";
 
 import type { StatsRange } from "./admin-overview";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { FoldTitle, useCollapsible } from "./collapsible";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ExternalLink, Monitor, Search, Smartphone, Tablet, X } from "lucide-react";
 import api from "@/lib/api-client";
@@ -77,6 +78,8 @@ export function VisitsTable({ range, span }: { range: StatsRange; span: string }
 
   const period = [range.period, range.from, range.to].join(":");
   const filtersKey = [period, source, device, country, visitor, q].join("|");
+  const fold = useCollapsible("Visits");
+  const panelId = useId();
   const [prevKey, setPrevKey] = useState(filtersKey);
   if (prevKey !== filtersKey) {
     // A filter changed: back to the first page.
@@ -108,13 +111,15 @@ export function VisitsTable({ range, span }: { range: StatsRange; span: string }
   return (
     <section className="rounded-xl border border-[var(--viz-border)] bg-white p-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-sans text-base font-semibold text-[var(--viz-ink)]">Visits</h2>
-          <p className="mt-0.5 text-xs text-[var(--viz-muted)]">
-            Every page visit, {span}{data ? ` · ${data.count.toLocaleString("en")} ${filtering ? "matching" : "in total"}` : ""}
-          </p>
-        </div>
+        <FoldTitle
+          title="Visits"
+          subtitle={`Every page visit, ${span}${data ? ` · ${data.count.toLocaleString("en")} ${filtering ? "matching" : "in total"}` : ""}`}
+          open={fold.open}
+          toggle={fold.toggle}
+          panelId={panelId}
+        />
       </header>
+      <div id={panelId} hidden={!fold.open}>
 
       {/* Filters */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -308,6 +313,7 @@ export function VisitsTable({ range, span }: { range: StatsRange; span: string }
           </div>
         </nav>
       )}
+      </div>
     </section>
   );
 }
