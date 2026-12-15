@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Heart, Send } from "lucide-react";
 import { SupportButton } from "@/components/blog/support-button";
+import { siteConfig } from "@/lib/site";
 
-const TELEGRAM_URL = "https://t.me/igospelministry";
+/** The admin's support message without emoji, e.g. "Support This Blog". */
+export const plainSupportTitle = (label?: string) =>
+  (label ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").trim();
 
 /**
  * Support (gift) and Telegram as two compact cards side by side (also on
@@ -19,7 +22,7 @@ export function PostEngagement({
 }) {
   // The support message set in the admin ("Support This Blog 💰💵") titles the card,
   // without emoji so it fits; the button keeps a short label for narrow phones.
-  const supportTitle = (supportLabel ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").trim();
+  const supportTitle = plainSupportTitle(supportLabel);
   return (
     <section aria-label="Support and updates" className="grid grid-cols-2 gap-3">
       <div className="flex min-w-0 flex-col gap-3 rounded-2xl bg-gradient-to-br from-accent to-[#d81e47] p-3 text-white shadow-md shadow-accent/20 sm:p-4">
@@ -51,7 +54,7 @@ export function PostEngagement({
           </div>
         </div>
         <Link
-          href={TELEGRAM_URL}
+          href={siteConfig.social.telegram}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#2AABEE] px-3 text-xs font-semibold text-white hover:bg-[#229ED9] sm:w-auto sm:self-start sm:text-sm"

@@ -51,14 +51,46 @@ export function SupportButton({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        onClick={() => setOpen(true)}
+        className={
+          className ??
+          "flex w-full items-center gap-2 rounded-none bg-accent text-[13px] font-bold uppercase tracking-wider text-white hover:bg-topbar"
+        }
+        size="lg"
+      >
+        <Heart className="w-5 h-5" />
+        {label || "Support This Blog"}
+      </Button>
+      <SupportDialog open={open} onOpenChange={setOpen} artistId={artistId} creatorId={creatorId} />
+    </>
+  );
+}
+
+/** The support payment form; opens Paystack checkout in a popup window. */
+export function SupportDialog({
+  open,
+  onOpenChange: setOpen,
+  artistId,
+  creatorId,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  artistId?: string;
+  creatorId?: string | null;
+}) {
   const [loading, setLoading] = useState(false);
 
   // The checkout popup reports the verified result back to this page.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.data?.type !== PAYMENT_MESSAGE) return;
-      if (event.data.status === "success") toast.success("Thank you! Your support was received.");
-      else if (event.data.status === "failed") toast.error("Your payment could not be confirmed.");
+      // A post page mounts several support dialogs; the fixed id shows one toast.
+      const once = { id: PAYMENT_MESSAGE };
+      if (event.data.status === "success") toast.success("Thank you! Your support was received.", once);
+      else if (event.data.status === "failed") toast.error("Your payment could not be confirmed.", once);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -116,18 +148,6 @@ export function SupportButton({
 
   return (
     <>
-      <Button
-        onClick={() => setOpen(true)}
-        className={
-          className ??
-          "flex w-full items-center gap-2 rounded-none bg-accent text-[13px] font-bold uppercase tracking-wider text-white hover:bg-topbar"
-        }
-        size="lg"
-      >
-        <Heart className="w-5 h-5" />
-        {label || "Support This Blog"}
-      </Button>
-
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

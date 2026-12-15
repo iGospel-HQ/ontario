@@ -15,7 +15,8 @@ import { PostTracks } from "@/components/blog/post-tracks";
 import { PostSermons } from "@/components/blog/post-sermons";
 import { FeaturedBadge } from "@/components/blog/featured-badge";
 import { PostTraffic } from "@/components/blog/post-traffic";
-import { PostEngagement } from "@/components/blog/post-engagement";
+import { PostEngagement, plainSupportTitle } from "@/components/blog/post-engagement";
+import { EngagementPrompt } from "@/components/blog/engagement-prompt";
 import { FadeIn } from "@/components/shared/fade-in";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ShareButtons } from "@/components/shared/share-buttons";
@@ -121,6 +122,13 @@ export default async function BlogDetailPage({ params }: Props) {
             ],
           },
         ]}
+      />
+
+      <EngagementPrompt
+        slug={post.slug}
+        artistId={post.artists[0]?.id}
+        creatorId={support?.creator_id ?? post.creator_id}
+        supportTitle={plainSupportTitle(support?.message)}
       />
 
       {/* Header Ad */}
