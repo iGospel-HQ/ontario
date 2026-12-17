@@ -10,3 +10,31 @@
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
+
+# The old domain moves to igospel.ng: every path, in one hop, permanently.
+# Netlify serves extra domains as copies of the site unless redirected here
+# (only the primary domain's www redirects on its own). force = true because
+# the paths exist on the site; query strings are kept.
+[[redirects]]
+  from = "https://igospel.com.ng/*"
+  to = "https://igospel.ng/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.igospel.com.ng/*"
+  to = "https://igospel.ng/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://igospel.com.ng/*"
+  to = "https://igospel.ng/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.igospel.com.ng/*"
+  to = "https://igospel.ng/:splat"
+  status = 301
+  force = true
