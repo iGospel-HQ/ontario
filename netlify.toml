@@ -1,0 +1,12 @@
+# Netlify builds Next.js with its OpenNext adapter (installed automatically):
+# pages, ISR, on-demand revalidation (app/api/revalidate) and proxy.ts all run
+# as Netlify Functions. Environment variables (NEXT_PUBLIC_API_URL,
+# NEXT_PUBLIC_SITE_URL, REVALIDATE_SECRET, INDEXNOW_KEY) are set in the
+# Netlify UI, not here.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
