@@ -1,4 +1,4 @@
-const trimSlash = (value: string) => value.replace(/\/+$/, "");
+import { envUrl } from "./env-url";
 
 export const siteConfig = {
   name: "iGospel",
@@ -6,8 +6,8 @@ export const siteConfig = {
   tagline: "Listen. Share. Support Gospel Voices.",
   description:
     "Listen to and download the latest Nigerian gospel songs, praise and worship music free on iGospel.",
-  url: trimSlash(process.env.NEXT_PUBLIC_SITE_URL ?? "https://igospel.ng"),
-  apiUrl: trimSlash(process.env.NEXT_PUBLIC_API_URL ?? "https://api.igospel.ng/v1"),
+  url: envUrl("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL, "https://igospel.ng"),
+  apiUrl: envUrl("NEXT_PUBLIC_API_URL", process.env.NEXT_PUBLIC_API_URL, "https://api.igospel.ng/v1"),
   locale: "en_US",
   logo: "/logo.png",
   ogImage: { url: "/og-image.png", width: 1200, height: 630 },
