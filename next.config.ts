@@ -5,7 +5,15 @@ const apiUrl = new URL(envUrl("NEXT_PUBLIC_API_URL", process.env.NEXT_PUBLIC_API
 // Local Django (http://127.0.0.1:8000) serves uploads from /media/ instead of S3.
 const isLocalApi = ["127.0.0.1", "localhost"].includes(apiUrl.hostname);
 
+// JavaScript, CSS and fonts (/_next/static) load from this address when it is set,
+// e.g. https://static.igospel.ng (a Cloudflare R2 bucket). scripts/upload-static.mjs
+// puts them there after each build. Unset, the app serves them itself.
+const staticAssetUrl = process.env.STATIC_ASSET_URL?.trim()
+  ? envUrl("STATIC_ASSET_URL", process.env.STATIC_ASSET_URL, "https://static.igospel.ng")
+  : undefined;
+
 const nextConfig: NextConfig = {
+  assetPrefix: staticAssetUrl,
   images: {
     // Images load straight from the API's media (nginx, cached by Cloudflare) instead of
     // Vercel's Image Optimization: once the plan's allowance is used up, Vercel answers
