@@ -16,6 +16,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep, extname } from "node:path";
 import { AwsClient } from "aws4fetch";
+import nextEnv from "@next/env";
+
+// Read .env / .env.local / .env.production the way `next build` does, so the upload
+// sees the same STATIC_ASSET_URL that next.config.ts used. Otherwise a value set only
+// in .env.local would point pages at the bucket without uploading the files there.
+nextEnv.loadEnvConfig(process.cwd(), false);
 
 const STATIC_DIR = join(process.cwd(), ".next", "static");
 const CONCURRENCY = 8;

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, Search, UserRound } from "lucide-react";
 import { siteConfig } from "@/lib/site";

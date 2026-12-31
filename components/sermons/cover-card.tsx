@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BookOpen } from "lucide-react";
 
 /** Square cover with a title and a line under it (sermon series and playlists grids). */

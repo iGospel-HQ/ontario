@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronRight } from "lucide-react";
 
 /** WordPress-style archive/page header: breadcrumb, title and optional description. */

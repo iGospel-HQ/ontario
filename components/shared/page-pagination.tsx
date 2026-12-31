@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /** Builds `basePath?…&page=N`, dropping page=1 so the first page keeps a clean URL. */

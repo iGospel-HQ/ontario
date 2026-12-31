@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { MapPin, Music2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TrackPlayButton } from "@/components/music/track-play-button";

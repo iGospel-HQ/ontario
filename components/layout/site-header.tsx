@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { Search } from "lucide-react";
 import { siteConfig } from "@/lib/site";

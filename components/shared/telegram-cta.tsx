@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/link";
 import { Send } from "lucide-react"
 
 export function TelegramCTA() {

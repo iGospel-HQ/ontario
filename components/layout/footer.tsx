@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { siteConfig } from "@/lib/site";
 import { mainMenu } from "@/lib/navigation";

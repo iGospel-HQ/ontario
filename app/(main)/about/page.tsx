@@ -1,7 +1,7 @@
 import { FadeIn } from "@/components/shared/fade-in";
 import { Reveal } from "@/components/shared/reveal";
 import { Heart, Globe, Sparkles, Cross, Users, Radio, Mail } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({

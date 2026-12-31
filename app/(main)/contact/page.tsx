@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";

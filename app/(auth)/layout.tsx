@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BookOpen, Headphones, MapPin, Share2 } from "lucide-react";
 import logo from "@/public/logo.png";
 

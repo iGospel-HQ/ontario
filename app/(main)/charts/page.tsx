@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { FileBarChart, TrendingUp } from "lucide-react";
 import { getChart, getChartCities, getLatestTracks, getPopularTracks } from "@/lib/api/queries";
 import { pageMetadata } from "@/lib/seo";

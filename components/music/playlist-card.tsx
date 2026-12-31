@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { Play } from "lucide-react";
 import type { Playlist } from "@/types/api";

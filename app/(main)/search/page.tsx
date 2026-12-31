@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Disc3, FileText, Music, Search, Users } from "lucide-react";
 import { searchAll } from "@/lib/api/queries";
 import { pageMetadata } from "@/lib/seo";

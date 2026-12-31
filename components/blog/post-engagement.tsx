@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Heart, Send } from "lucide-react";
 import { SupportButton } from "@/components/blog/support-button";
 import { siteConfig } from "@/lib/site";

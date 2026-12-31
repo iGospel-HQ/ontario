@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { BookOpen, Download, Pause, Play } from "lucide-react";
 import { useAudioPlayer } from "@/store/use-audio-player";
 import { formatTime } from "@/lib/format";

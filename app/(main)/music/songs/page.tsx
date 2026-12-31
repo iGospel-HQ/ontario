@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Flame, Search, Sparkles } from "lucide-react";
 import { getArtists, getChart, getMusicPosts, POSTS_PAGE_SIZE } from "@/lib/api/queries";
 import { listingMetadata } from "@/lib/seo";

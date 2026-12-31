@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Music, Album, Disc3, Users, TrendingUp, Search } from "lucide-react";
 import { ComingSoonWrapper } from "@/components/shared/coming-soon-wrapper";
 import { cn } from "@/lib/utils";

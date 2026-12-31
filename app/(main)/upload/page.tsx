@@ -1,6 +1,6 @@
 import { FadeIn } from "@/components/shared/fade-in";
 import { Reveal, RevealItem } from "@/components/shared/reveal";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Button } from "@/components/ui/button";
 import { Music, Mic2, ArrowRight, LogIn, UserPlus, Heart, Globe, Wallet } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";

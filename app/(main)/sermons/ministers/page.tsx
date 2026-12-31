@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { getMinisters } from "@/lib/api/queries";
 import { listingMetadata } from "@/lib/seo";
 import { FadeIn } from "@/components/shared/fade-in";
